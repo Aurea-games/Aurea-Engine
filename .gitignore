@@ -9,7 +9,6 @@ libpatat*
 patat*
 log.txt
 *gcno
-tests
 compile_commands.json
 
 # User spesific settings
