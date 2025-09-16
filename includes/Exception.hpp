@@ -7,7 +7,7 @@
 ** -----                                                                       *
 ** Description: File used to quickly instantiate new exceptions
 ** -----                                                                       *
-** Last Modified: Mon Sep 15 2025                                              *
+** Last Modified: Tue Sep 16 2025                                              *
 ** Modified By: GlassAlo                                                       *
 ** -----                                                                       *
 ** Copyright (c) 2025 Aurea-Games                                              *
@@ -20,13 +20,16 @@
 
 #ifndef EXCEPTIONS_HPP
 
-    #define POPULATE_BASIC_EXCEPTION(name, exception)     \
-    public:                                               \
-        explicit name(char const *const message) throw()  \
-            : exception(message)                          \
-        {}                                                \
-        explicit name(const std::string &message) throw() \
-            : exception(message)                          \
+    #include <stdexcept>
+    #include <string>
+
+    #define POPULATE_BASIC_EXCEPTION(name, exception)      \
+    public:                                                \
+        explicit name(char const *const message) noexcept  \
+            : exception(message)                           \
+        {}                                                 \
+        explicit name(const std::string &message) noexcept \
+            : exception(message)                           \
         {}
 
     #define DEFINE_EXCEPTION_FROM(name, exception)        \
