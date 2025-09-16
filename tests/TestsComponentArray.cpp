@@ -107,4 +107,147 @@ TEST_CASE("ComponentArray methods work as expected", "[ComponentArray]")
         componentArray.clear();
         REQUIRE(componentArray.size() == 0);
     }
+
+    SECTION("Pop components")
+    {
+        TestComponent comp1(1), comp2(2);
+        componentArray.add(std::move(comp1));
+        componentArray.add(std::move(comp2));
+
+        REQUIRE(componentArray.size() == 2);
+
+        auto poppedComp = componentArray.pop(0);
+        REQUIRE(poppedComp._id == 1);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(componentArray.has(1));
+    }
+
+    SECTION("Get optional components")
+    {
+        TestComponent comp1(1);
+        componentArray.add(std::move(comp1));
+
+        auto optComp = componentArray.getOpt(0);
+        REQUIRE(optComp.has_value());
+        REQUIRE(optComp->_id == 1);
+
+        componentArray.init(1); // Initialize index 1 without setting a component
+        auto emptyOptComp = componentArray.getOpt(1);
+        REQUIRE(!emptyOptComp.has_value());
+    }
+
+    SECTION("Iterator functionality")
+    {
+        TestComponent comp1(1), comp2(2);
+        componentArray.add(std::move(comp1));
+        componentArray.add(std::move(comp2));
+
+        int count = 0;
+        for (auto &optComp : componentArray) {
+            if (optComp.has_value()) {
+                ++count;
+            }
+        }
+        REQUIRE(count == 2);
+
+        componentArray.remove(0);
+        count = 0;
+        for (auto &optComp : componentArray) {
+            if (optComp.has_value()) {
+                ++count;
+            }
+        }
+        REQUIRE(count == 1);
+    }
+
+    SECTION("Out of range access")
+    {
+        TestComponent comp1(1);
+        componentArray.add(std::move(comp1));
+
+        REQUIRE_THROWS_AS(componentArray.get(1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+        REQUIRE_THROWS_AS(componentArray.get(-1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+        REQUIRE_THROWS_AS(componentArray.pop(1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+        REQUIRE_THROWS_AS(componentArray.pop(-1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+        REQUIRE_THROWS_AS(componentArray.getOpt(1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+        REQUIRE_THROWS_AS(componentArray.getOpt(-1), AureaEngine::Components::ComponentArrayOutOfRangeException);
+    }
+
+    SECTION("Accessing empty component")
+    {
+        TestComponent comp1(1);
+        componentArray.add(std::move(comp1));
+        componentArray.remove(0);
+
+        REQUIRE_THROWS_AS(componentArray.get(0), AureaEngine::Components::ComponentArrayIsEmptyException);
+        REQUIRE_THROWS_AS(componentArray.pop(0), AureaEngine::Components::ComponentArrayIsEmptyException);
+    }
+
+    SECTION("Initialize components")
+    {
+        componentArray.init(2); // This should resize the array to accommodate index 2
+        REQUIRE(componentArray.size() == 3);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(!componentArray.has(1));
+        REQUIRE(!componentArray.has(2));
+
+        TestComponent comp3(3);
+        auto &initComp = componentArray.init(2, std::move(comp3));
+        REQUIRE(componentArray.size() == 3);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(!componentArray.has(1));
+        REQUIRE(componentArray.has(2));
+        REQUIRE(initComp._id == 3);
+    }
+
+    SECTION("Set components")
+    {
+        componentArray.init(1); // Initialize index 1
+        REQUIRE(componentArray.size() == 2);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(!componentArray.has(1));
+
+        TestComponent comp2(2);
+        componentArray.set(1, std::move(comp2));
+        REQUIRE(componentArray.size() == 2);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(componentArray.has(1));
+        REQUIRE(componentArray.get(1)._id == 2);
+    }
+
+    SECTION("Remove components")
+    {
+        TestComponent comp1(1), comp2(2), comp3(3);
+        componentArray.add(std::move(comp1));
+        componentArray.add(std::move(comp2));
+        componentArray.add(std::move(comp3));
+
+        REQUIRE(componentArray.size() == 3);
+
+        componentArray.remove(0, 2); // This should clear all components
+        REQUIRE(componentArray.size() == 3);
+        REQUIRE(!componentArray.has(0));
+        REQUIRE(!componentArray.has(1));
+        REQUIRE(!componentArray.has(2));
+    }
+
+    SECTION("Clear components")
+    {
+        TestComponent comp1(1), comp2(2);
+        componentArray.add(std::move(comp1));
+        componentArray.add(std::move(comp2));
+
+        REQUIRE(componentArray.size() == 2);
+
+        componentArray.clear();
+        REQUIRE(componentArray.size() == 0);
+    }
+
+    SECTION("Emplace components")
+    {
+        auto &emplacedComp = componentArray.emplace(0, 1);
+        REQUIRE(componentArray.size() == 1);
+        REQUIRE(componentArray.has(0));
+        REQUIRE(emplacedComp._id == 1);
+    }
 }
