@@ -2,6 +2,6 @@
 target("Aurea-Engine")
     set_kind("static")
     add_files("**.cpp")
-    add_packages("boost", "spdlog")
+    add_packages("boost", "spdlog", "fmt", "openmp")
 
 

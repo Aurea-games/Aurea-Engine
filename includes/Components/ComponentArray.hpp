@@ -30,8 +30,59 @@ namespace AureaEngine::Components {
     DEFINE_EXCEPTION_FROM(ComponentArrayOutOfRangeException, ComponentArrayException);
     DEFINE_EXCEPTION_FROM(ComponentArrayIsEmptyException, ComponentArrayException);
 
+    class IComponentArray
+    {
+        public:
+            IComponentArray() = default;
+            virtual ~IComponentArray() = default;
+
+            IComponentArray(const IComponentArray &other) = default;
+            IComponentArray &operator=(const IComponentArray &other) = default;
+            IComponentArray(IComponentArray &&other) noexcept = default;
+            IComponentArray &operator=(IComponentArray &&other) noexcept = default;
+
+            /**
+             * @brief Get the number of components in the array.
+             *
+             * @return size_t The number of components in the array.
+             */
+            [[nodiscard]] virtual size_t size() const noexcept = 0;
+            /**
+             * @brief Check if the array is empty.
+             *
+             * @return true if the array is empty, false otherwise.
+             */
+            [[nodiscard]] virtual bool isEmpty() const noexcept = 0;
+
+            /**
+             * @brief Initialize the component at the given index. Initializes to std::nullopt. If the index is out of
+             * range, the array is resized to accommodate the index.
+             *
+             * @param aIndex The index of the component to initialize.
+             */
+            virtual void init(size_t aIndex) noexcept = 0;
+            /**
+             * @brief Remove the component at the given index. The component is set to std::nullopt.
+             *
+             * @param aIndex The index of the component to remove.
+             */
+            virtual void remove(size_t aIndex) noexcept = 0;
+            /**
+             * @brief Remove the components in the given range [aStart, aEnd]. The components are set to std::nullopt.
+             *
+             * @param aStart The start index of the range to remove.
+             * @param aEnd The end index of the range to remove.
+             */
+            virtual void remove(size_t aStart, size_t aEnd) noexcept = 0;
+            /**
+             * @brief Clear all components from the array.
+             *
+             */
+            virtual void clear() noexcept = 0;
+    };
+
     template<ComponentType Comp>
-    class ComponentArray
+    class ComponentArray final : public IComponentArray
     {
 #pragma region TypeAliases
         public:
@@ -52,7 +103,7 @@ namespace AureaEngine::Components {
 #pragma endregion TypeAliases
 
 #pragma region Attributes
-        protected:
+        private:
             vectOptComp _componentArray;
 
 #pragma endregion Attributes
@@ -60,7 +111,7 @@ namespace AureaEngine::Components {
         public:
 #pragma region Contructors & Destructors
             ComponentArray() = default;
-            ~ComponentArray() = default;
+            ~ComponentArray() final = default;
 
             ComponentArray(const ComponentArray &aOther) = default;
             ComponentArray &operator=(const ComponentArray &aOther) = default;
@@ -117,14 +168,14 @@ namespace AureaEngine::Components {
 #pragma region Methods Utils
             /// @brief Get the number of components in the array.
             /// @return vectOptCompIndex The number of components in the array.
-            vectOptCompIndex size() const noexcept
+            vectOptCompIndex size() const noexcept final
             {
                 return _componentArray.size();
             }
 
             /// @brief Check if the array is empty.
             /// @return true if the array is empty, false otherwise.
-            [[nodiscard]] bool isEmpty() const noexcept
+            [[nodiscard]] bool isEmpty() const noexcept final
             {
                 return _componentArray.empty();
             }
@@ -370,6 +421,7 @@ namespace AureaEngine::Components {
                 }
 
                 if (aStart <= aEnd) {
+#pragma omp parallel for schedule(dynamic) default(none) shared(aStart, aEnd)
                     for (vectOptCompIndex i = aStart; i <= aEnd; ++i) {
                         _componentArray[i].reset();
                     }
@@ -377,7 +429,7 @@ namespace AureaEngine::Components {
             }
 
             /// @brief Clear the component array.
-            void clear() noexcept
+            void clear() noexcept final
             {
                 _componentArray.clear();
             }

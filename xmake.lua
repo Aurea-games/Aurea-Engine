@@ -1,5 +1,5 @@
 set_project("Aurea-Engine")
-add_requires("catch2", "boost", "fmt", "spdlog", {system = false})
+add_requires("catch2", "boost", "fmt", "spdlog", "openmp", {system = false})
 set_warnings("allextra", "pedantic", "more")
 set_targetdir("bin")
 set_languages("c++23")
@@ -11,11 +11,14 @@ target("test")
 if is_plat("windows") then
     add_defines("_CRT_SECURE_NO_WARNINGS")
     add_toolchains("msvc")
+    add_cxflags("/openmp", {force = true})
     add_syslinks("ws2_32", "user32", "gdi32", "winspool", "shell32", "ole32", "oleaut32", "uuid", "comdlg32", "advapi32")
 else
     add_toolchains("clang")
     add_cxxflags("-lstdc++")
     add_syslinks("pthread")
+    add_cxflags("-fopenmp", {force = true})
+    add_ldflags("-fopenmp", {force = true})
 end
 
 -- Set the build modes
