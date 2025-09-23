@@ -38,4 +38,4 @@ add_rules("mode.debug", "mode.release")
 
 includes("src")
 includes("tests")
-add_includedirs("includes", {public = true})
+add_includedirs("includes", "includes/Components", "includes/Utils", {public = true})
