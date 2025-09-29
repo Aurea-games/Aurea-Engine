@@ -38,4 +38,4 @@ add_rules("mode.debug", "mode.release")
 
 includes("src")
 includes("tests")
-add_includedirs("includes", {public = true})
+add_includedirs("includes", "includes/Archetypes", "includes/Entities", "includes/Components", "includes/Core", {public = true})
